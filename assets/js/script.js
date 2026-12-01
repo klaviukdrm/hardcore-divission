@@ -2053,11 +2053,11 @@ let cart = [];
             title: lang === 'ua' ? 'ОПЛАТА УСПІШНА' : 'PAYMENT SUCCESS',
             text: lang === 'ua'
                 ? (source === 'mono'
-                    ? 'Оплату успішно підтверджено через mono. Очікуйте відправку протягом 3–5 робочих днів.'
-                    : 'Замовлення успішно оформлено. Очікуйте відправку протягом 3–5 робочих днів.')
+                    ? 'Оплату успішно підтверджено через mono. Очікуйте відправку протягом 5 робочих днів.'
+                    : 'Замовлення успішно оформлено. Очікуйте відправку протягом 5 робочих днів.')
                 : (source === 'mono'
-                    ? 'Payment has been successfully confirmed via mono. Please expect shipping within 3–5 business days.'
-                    : 'Order successfully placed. Please expect shipping within 3–5 business days.'),
+                    ? 'Payment has been successfully confirmed via mono. Please expect shipping within 5 business days.'
+                    : 'Order successfully placed. Please expect shipping within 5 business days.'),
             questions: lang === 'ua' ? 'З усіх питань:' : 'For any questions:',
             btn: lang === 'ua' ? 'ЗАКРИТИ' : 'CLOSE'
         };
@@ -2318,7 +2318,7 @@ function openPolicy(type) {
             delivery: {
                 title: 'Доставка і оплата',
                 paragraphs: [
-                    '• Відправка замовлень: 3-5 робочих днів після підтвердження.',
+                    '• Відправка замовлень: 5 робочих днів після підтвердження.',
                     '• Оплата: повна передплата.',
                     '• Доставка виконується по Україні та за кордон через доступні логістичні служби.'
                 ]
@@ -2344,7 +2344,7 @@ function openPolicy(type) {
             delivery: {
                 title: 'Delivery & Payment',
                 paragraphs: [
-                    '• Shipping time: 3-5 business days after order confirmation.',
+                    '• Shipping time: 5 business days after order confirmation.',
                     '• Payment method: full prepayment.',
                     '• Delivery is available in Ukraine and worldwide via available logistics services.'
                 ]
