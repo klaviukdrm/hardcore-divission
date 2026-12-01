@@ -402,7 +402,7 @@ function openPolicy(type) {
             delivery: {
                 title: 'Доставка і оплата',
                 paragraphs: [
-                    '• Відправка замовлень: 3-5 робочих днів після підтвердження.',
+                    '• Відправка замовлень: 5 робочих днів після підтвердження.',
                     '• Оплата: повна передплата.',
                     '• Доставка виконується по Україні та за кордон через доступні логістичні служби.'
                 ]
@@ -428,7 +428,7 @@ function openPolicy(type) {
             delivery: {
                 title: 'Delivery & Payment',
                 paragraphs: [
-                    '• Shipping time: 3-5 business days after order confirmation.',
+                    '• Shipping time: 5 business days after order confirmation.',
                     '• Payment method: full prepayment.',
                     '• Delivery is available in Ukraine and worldwide via available logistics services.'
                 ]
