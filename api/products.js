@@ -51,6 +51,7 @@ export default async function handler(req, res) {
         const formatted = rows.map((row) => {
             const isPatch = row.category === 'патчи' || String(row.slug || '').includes('patch');
             const isCap = row.category === 'кепки' || String(row.slug || '').includes('cap');
+            const isHat = row.category === 'шапки' || /\bhat\b/i.test(String(row.slug || ''));
             const isSoldOut = Boolean(row.sold_out) || row.slug === 'batcore-division-batcore-division-hoodie';
 
             return {
@@ -85,7 +86,7 @@ export default async function handler(req, res) {
                 brand: row.brand || 'hd',
                 renderInCatalog: true,
                 cartName: row.title,
-                sizes: isCap ? ['S-M', 'L-XL'] : undefined,
+                sizes: isCap ? ['S-M', 'L-XL'] : (isHat ? ['UNIVERSAL'] : undefined),
                 noSize: isPatch || isSoldOut,
                 contactUrl: isPatch ? 'https://t.me/hardcore1499' : undefined,
                 transparentPrice: isSoldOut || Number(row.price_uah) <= 0,
