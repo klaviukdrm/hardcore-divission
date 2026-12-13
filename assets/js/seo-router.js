@@ -89,6 +89,9 @@
         if (category.includes("кепк") || slug.includes("cap") || cartName.includes("cap") || title.includes("кепк")) {
             return "Cap";
         }
+        if (category.includes("шапк") || /\bhat\b/i.test(slug) || /\bhat\b/i.test(cartName) || title.includes("шапк") || /\bhat\b/i.test(title)) {
+            return "Hat";
+        }
         if (category.includes("лонгслів") || /longsleeve|longlsleeve/i.test(cartName) || slug.includes("longsleeve") || title.includes("лонгслів")) {
             return "Longsleeve";
         }
@@ -129,6 +132,7 @@
         const cartName = String(product.cartName || "").toLowerCase();
         if (category.includes("патч") || slug.includes("patch") || cartName.includes("patch")) return false;
         if (category.includes("кепк") || slug.includes("cap") || cartName.includes("cap")) return false;
+        if (category.includes("шапк") || /\bhat\b/i.test(slug) || /\bhat\b/i.test(cartName)) return false;
         return true;
     }
 
@@ -323,10 +327,10 @@
         const type = inferTypeName(product);
         const typeUa = type === "T-Shirt"
             ? "футболка"
-            : (type === "Longsleeve" ? "лонгслів" : (type === "Sweatshirt" ? "світшот" : (type === "Cap" ? "кепка" : (type === "Zip-Hoodie" ? "зіп-худі" : "худі"))));
+            : (type === "Longsleeve" ? "лонгслів" : (type === "Sweatshirt" ? "світшот" : (type === "Cap" ? "кепка" : (type === "Hat" ? "шапка" : (type === "Zip-Hoodie" ? "зіп-худі" : "худі")))));
         const typeRu = type === "T-Shirt"
             ? "футболка"
-            : (type === "Longsleeve" ? "лонгслив" : (type === "Sweatshirt" ? "свитшот" : (type === "Cap" ? "кепка" : (type === "Zip-Hoodie" ? "зип-худи" : "худи"))));
+            : (type === "Longsleeve" ? "лонгслив" : (type === "Sweatshirt" ? "свитшот" : (type === "Cap" ? "кепка" : (type === "Hat" ? "шапка" : (type === "Zip-Hoodie" ? "зип-худи" : "худи")))));
         const descUa = (product.descUa || product.descEng || product.title).trim();
         const descEng = (product.descEng || product.descUa || product.title).trim();
 
@@ -442,7 +446,8 @@
         }
         const isZipHoodie = inferTypeName(product) === "Zip-Hoodie" || String(product?.category || '').includes("зіп") || String(product?.category || '').includes("зип");
         const isCap = inferTypeName(product) === "Cap" || String(product?.category || '').toLowerCase().includes("кепк") || String(product?.slug || '').toLowerCase().includes("cap");
-        const defaultSizes = isCap ? ["S-M", "L-XL"] : (isZipHoodie ? ["S", "M", "L", "XL", "2XL"] : ["S", "M", "L", "XL", "2XL", "3XL"]);
+        const isHat = inferTypeName(product) === "Hat" || String(product?.category || '').toLowerCase().includes("шапк") || /\bhat\b/i.test(String(product?.slug || ''));
+        const defaultSizes = isCap ? ["S-M", "L-XL"] : (isHat ? ["UNIVERSAL"] : (isZipHoodie ? ["S", "M", "L", "XL", "2XL"] : ["S", "M", "L", "XL", "2XL", "3XL"]));
         const sizes = Array.isArray(product && product.sizes) && product.sizes.length
             ? product.sizes.map((size) => String(size || "").trim()).filter(Boolean)
             : defaultSizes;
@@ -744,6 +749,7 @@
         const desc = lang === "ua" ? (product.descUa || product.descEng) : (product.descEng || product.descUa);
         const typeName = inferTypeName(product);
         const isCap = typeName === "Cap" || String(product.category || "").toLowerCase().includes("кепк") || String(product.slug || "").toLowerCase().includes("cap");
+        const isHat = typeName === "Hat" || String(product.category || "").toLowerCase().includes("шапк") || /\bhat\b/i.test(String(product.slug || ""));
         const isPatch = isContactOnlyProduct(product);
         const soldOut = Boolean(product && product.soldOut);
         const pageNote = lang === "ua" ? (product.pageNoteUa || "") : (product.pageNoteEng || "");
@@ -773,12 +779,12 @@
 
         const thumbs = buildProductThumbs(product, initialGallery);
         const isZipHoodieDetail = typeName === "Zip-Hoodie" || String(product?.category || '').includes("зіп") || String(product?.category || '').includes("зип");
-        const defaultDetailSizes = isCap ? ["S-M", "L-XL"] : (isZipHoodieDetail ? ["S", "M", "L", "XL", "2XL"] : ["S", "M", "L", "XL", "2XL", "3XL"]);
+        const defaultDetailSizes = isCap ? ["S-M", "L-XL"] : (isHat ? ["UNIVERSAL"] : (isZipHoodieDetail ? ["S", "M", "L", "XL", "2XL"] : ["S", "M", "L", "XL", "2XL", "3XL"]));
         const sizeOptions = (Array.isArray(product && product.sizes) && product.sizes.length
                 ? product.sizes.map((size) => String(size || "").trim()).filter(Boolean)
                 : defaultDetailSizes
             ).map((size) => `<option value="${escapeAttr(size)}">SIZE: ${escapeHtml(size)}</option>`).join("");
-        const sizeSelectMarkup = ((!hasSize && !isCap) || isPatch)
+        const sizeSelectMarkup = ((!hasSize && !isCap && !isHat) || isPatch)
             ? ""
             : `<select id="product-size">
                             ${sizeOptions}
