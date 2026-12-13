@@ -1,5 +1,68 @@
 window.PRODUCTS_DATA = [
   {
+    "id": 83,
+    "slug": "hardcore-hat-hardcore-hat",
+    "category": "шапки",
+    "isNew": true,
+    "renderInCatalog": true,
+    "title": "Hardcore hat [3 КОЛОРА]",
+    "descUa": "Лімітована серія з 10 штук. Матеріал: 100% акрил. Колір: black-burgundy. Розмір: universal.",
+    "descEng": "Limited edition of 10 pieces. Material: 100% acrylic. Color: black-burgundy. Size: universal.",
+    "pageNoteUa": "Наявність: 7 штук чорних шапок та 3 бордові.",
+    "pageNoteEng": "Availability: 7 black hats and 3 burgundy hats.",
+    "image": "images/photo_1_2026-12-13_20-43-40.jpg",
+    "imageAlt": "images/photo_2_2026-12-13_20-43-40.jpg",
+    "gallery": [
+      "images/photo_1_2026-12-13_20-43-40.jpg",
+      "images/photo_2_2026-12-13_20-43-40.jpg",
+      "images/photo_5_2026-12-13_20-43-40.jpg",
+      "images/photo_6_2026-12-13_20-43-40.jpg",
+      "images/photo_3_2026-12-13_20-43-40.jpg",
+      "images/photo_4_2026-12-13_20-43-40.jpg"
+    ],
+    "colorVariants": [
+      {
+        "value": "black-1",
+        "labelUa": "ЧОРНИЙ (1)",
+        "labelEng": "BLACK (1)",
+        "gallery": [
+          "images/photo_1_2026-12-13_20-43-40.jpg",
+          "images/photo_2_2026-12-13_20-43-40.jpg"
+        ]
+      },
+      {
+        "value": "black-2",
+        "labelUa": "ЧОРНИЙ (2)",
+        "labelEng": "BLACK (2)",
+        "gallery": [
+          "images/photo_5_2026-12-13_20-43-40.jpg",
+          "images/photo_6_2026-12-13_20-43-40.jpg"
+        ]
+      },
+      {
+        "value": "burgundy",
+        "labelUa": "БУРГУНДІ",
+        "labelEng": "BURGUNDY",
+        "gallery": [
+          "images/photo_3_2026-12-13_20-43-40.jpg",
+          "images/photo_4_2026-12-13_20-43-40.jpg"
+        ]
+      }
+    ],
+    "priceUahLabel": "800₴",
+    "priceUsdLabel": "19€",
+    "priceUah": 800,
+    "priceUsd": 19,
+    "sizes": [
+      "UNIVERSAL"
+    ],
+    "sizeId": "size-hat1",
+    "cartName": "HARDCORE HAT",
+    "cartSizeId": "size-hat1",
+    "seoKeywords": "Hardcore hat, шапка, hat, beanie, black, burgundy, hardcore division, streetwear, ukraine brand",
+    "catalogOrder": 0
+  },
+  {
     "id": 35,
     "slug": "patchi-hardocre-division-2-pvc-patches",
     "category": "патчи",
@@ -1777,7 +1840,7 @@ window.PRODUCTS_DATA = [
     "id": 72,
     "slug": "bats-against-bastards-bats-against-bastards-zip-hoodie",
     "category": "зіп-худі",
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "BATS AGAINST BASTARDS",
     "descUa": "Темна естетика, масивний принт із кажаном на спині та відчуття нічного простору.",
@@ -1865,7 +1928,7 @@ window.PRODUCTS_DATA = [
     "id": 75,
     "slug": "terror-machine-red-hoodie",
     "category": "худі",
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "TERROR MACHINE [2 КОЛОРА]",
     "descUa": "Механізм холодної люті, який не знає зупинки. Коли замість сумнівів працює тільки чистий натиск і рух напролом.",
@@ -1891,7 +1954,7 @@ window.PRODUCTS_DATA = [
     "id": 76,
     "slug": "hardcore-ukraine-hoodie",
     "category": "худі",
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "HARDCORE UKRAINE",
     "descUa": "Кров, земля і залізна воля, загартована у вогні. Для тих, хто тримає свій край і стоїть за своє до кінця.",
@@ -1917,7 +1980,7 @@ window.PRODUCTS_DATA = [
     "id": 77,
     "slug": "total-war-hoodie",
     "category": "худі",
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "TOTAL WAR",
     "descUa": "Естетика тотального протистояння, де немає місця півтонам і компромісам. Холодний розрахунок і готовність іти до кінця.",
@@ -1944,7 +2007,7 @@ window.PRODUCTS_DATA = [
     "id": 78,
     "slug": "warrior-hardcore-hoodie",
     "category": "худі",
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "WARRIOR HARDCORE",
     "descUa": "Шлях сили, дисципліни та внутрішнього гарту. Для тих, хто приймає бій мовчки і доводить свою правоту діями.",
@@ -1969,7 +2032,7 @@ window.PRODUCTS_DATA = [
     "id": 79,
     "slug": "terror-machine-yellow-hoodie", "archived": true, "renderInCatalog": false,
     "category": "худі",
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "TERROR MACHINE YELLOW",
     "descUa": "Вибухова енергія під високою напругою. Жорсткий ритм вулиць, де виживає той, хто сам диктує правила гри.",
@@ -1996,7 +2059,7 @@ window.PRODUCTS_DATA = [
     "slug": "snakecore-limit-hoodie",
     "category": "худі",
     "premiumHoodie": true,
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "SNAKECORE LIMIT",
     "descUa": "Холоднокровна витримка перед блискавичним кидком. Тиша, увага до деталей і отруйна точність у кожному русі.",
@@ -2024,7 +2087,7 @@ window.PRODUCTS_DATA = [
     "id": 81,
     "slug": "no-retreat-no-weakness-hoodie",
     "category": "худі",
-    "isNew": true,
+    "isNew": false,
     "renderInCatalog": true,
     "title": "NO RETREAT. NO WEAKNESS",
     "descUa": "Жодного кроку назад і нуль поблажок до слабкості. Тільки холодний розум, тверда лінія і вірність своєму шляху.",
