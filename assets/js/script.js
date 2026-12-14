@@ -19,6 +19,7 @@ let cart = [];
     let paymentRegion = 'ua';
     let worldPaymentMethod = 'euro';
     let orderStep = 'payment';
+    let lastAnimatedOrderStep = null;
     let deliveryData = null;
     let lastScrollTop = 0;
     const pulseCycleMs = 3000;
@@ -1120,21 +1121,69 @@ let cart = [];
     const lang = localStorage.getItem('preferred_lang') || 'ua';
     const totalText = lang === 'ua' ? 'Всього' : 'Total';
     const currency = lang === 'ua' ? '₴' : '€';
+    const sizePrefix = lang === 'ua' ? 'РОЗМІР' : 'SIZE';
     let total = 0;
-    
-    list.innerHTML = cart.map((item, idx) => {
-        const itemPrice = lang === 'ua' ? item.uah : item.usd;
-        total += itemPrice;
-        return `<div class="cart-item"><span>${item.name} (${item.size}) — ${itemPrice}${currency}</span><span class="remove-item" onclick="removeFromCart(${idx})">&#10005;</span></div>`;
-    }).join('');
+
+    if (!cart.length) {
+        const emptyTitle = lang === 'ua' ? 'Кошик порожній' : 'Your cart is empty';
+        const emptySub = lang === 'ua'
+            ? 'Додайте речі з каталогу, щоб оформити замовлення'
+            : 'Add items from the catalog to proceed to checkout';
+        list.innerHTML = `
+            <div class="cart-empty-state">
+                <div class="cart-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="21" r="1" fill="currentColor"></circle>
+                        <circle cx="19" cy="21" r="1" fill="currentColor"></circle>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                    </svg>
+                </div>
+                <p class="cart-empty-title">${emptyTitle}</p>
+                <p class="cart-empty-sub">${emptySub}</p>
+            </div>
+        `;
+    } else {
+        list.innerHTML = cart.map((item, idx) => {
+            const itemPrice = lang === 'ua' ? item.uah : item.usd;
+            total += itemPrice;
+            const catalogProduct = findCatalogProductForCartItem(item);
+            const thumbSrc = String(item.image || '').trim()
+                || (catalogProduct && (catalogProduct.image || (Array.isArray(catalogProduct.gallery) && catalogProduct.gallery[0])))
+                || '';
+            const thumbMarkup = thumbSrc
+                ? `<img class="cart-item-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">`
+                : `<div class="cart-item-thumb cart-item-thumb-placeholder" aria-hidden="true">HD</div>`;
+            return `
+                <div class="cart-item">
+                    ${thumbMarkup}
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">${escapeHtml(item.name)}</div>
+                        <div class="cart-item-meta">
+                            <span class="cart-item-size">${sizePrefix}: ${escapeHtml(item.size)}</span>
+                        </div>
+                    </div>
+                    <div class="cart-item-right">
+                        <span class="cart-item-price">${formatCurrencyValue(itemPrice)}${currency}</span>
+                        <button type="button" class="remove-item" onclick="removeFromCart(${idx})" aria-label="Remove">&#10005;</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
 
     const promoPricing = getPromoPricing(total);
     const currentAppliedPromo = getAppliedPromo();
     const hasAppliedPromo = Boolean(currentAppliedPromo.code) && Boolean(currentAppliedPromo.discountPercent);
     const hasPromoDiscount = promoPricing.discountAmount > 0;
     totalEl.innerHTML = hasPromoDiscount
-        ? `${totalText}: <span style="text-decoration:line-through; color:#707070;">${formatCurrencyValue(promoPricing.subtotal)}${currency}</span> <span style="color:var(--blood);">${formatCurrencyValue(promoPricing.total)}${currency}</span>`
-        : `${totalText}: ${formatCurrencyValue(total)}${currency}`;
+        ? `<span class="cart-total-label">${totalText}</span>
+           <span class="cart-total-prices">
+               <span class="cart-total-discount-badge">-${promoPricing.discountPercent}%</span>
+               <span class="cart-total-old">${formatCurrencyValue(promoPricing.subtotal)}${currency}</span>
+               <span class="cart-total-value is-discounted">${formatCurrencyValue(promoPricing.total)}${currency}</span>
+           </span>`
+        : `<span class="cart-total-label">${totalText}</span>
+           <span class="cart-total-value">${formatCurrencyValue(total)}${currency}</span>`;
 
     let promoMount = document.getElementById('cartPromoMount');
     if (!promoMount) {
@@ -1144,26 +1193,22 @@ let cart = [];
     }
 
     const promoTitle = lang === 'ua' ? 'Маєте промокод?' : 'Have a promo code?';
-    const promoPlaceholder = lang === 'ua' ? 'Введіть промокод' : 'Enter promo code';
+    const promoPlaceholder = lang === 'ua' ? 'Введіть промокод та натисніть Enter' : 'Enter promo code and press Enter';
     const promoInputText = promoNotice.text || '';
     const promoInputValue = promoInputText || promoDraftCode || currentAppliedPromo.code;
-    const promoInputColor = promoNotice.type === 'error'
-        ? '#ff6b6b'
-        : ((promoNotice.type === 'success' || hasPromoDiscount || hasAppliedPromo) ? '#39ff14' : '#fff');
-    const promoInputBorder = promoNotice.type === 'error'
-        ? '#7a2a2a'
-        : ((promoNotice.type === 'success' || hasPromoDiscount || hasAppliedPromo) ? '#1f5c27' : '#333');
+    const promoStateClass = promoNotice.type === 'error'
+        ? ' is-error'
+        : ((promoNotice.type === 'success' || hasPromoDiscount || hasAppliedPromo) ? ' is-success' : '');
     const showPromoInput = promoInputExpanded;
-    const promoToggleColor = promoInputExpanded ? '#f1f1f1' : '#ccc';
-    const promoToggleGlow = promoInputExpanded
-        ? '0 0 2px rgba(255, 255, 255, 0.55), 0 0 4px rgba(255, 255, 255, 0.18)'
-        : 'none';
 
     promoMount.innerHTML = `
-        <div style="margin:14px 0 2px; text-align:left;">
-            <button type="button" id="cartPromoToggle" aria-expanded="${showPromoInput ? 'true' : 'false'}" aria-pressed="${showPromoInput ? 'true' : 'false'}" style="display:inline-block; margin:0 0 6px; padding:0; background:none; border:none; color:${promoToggleColor}; font:inherit; font-size:0.82rem; text-shadow:${promoToggleGlow}; cursor:pointer; text-align:left; transition:color 0.2s ease, text-shadow 0.2s ease;">${promoTitle}</button>
-            <div id="cartPromoField" style="display:${showPromoInput ? 'block' : 'none'};">
-                <input type="text" id="cartPromoInput" placeholder="${promoPlaceholder}" value="${escapeHtml(promoInputValue)}" style="width:100%; background:#050505; color:${promoInputColor}; border:1px solid ${promoInputBorder}; padding:12px 14px; font-size:0.92rem; outline:none; box-sizing:border-box;">
+        <div class="cart-promo-wrap">
+            <button type="button" id="cartPromoToggle" class="cart-promo-toggle${showPromoInput ? ' is-open' : ''}" aria-expanded="${showPromoInput ? 'true' : 'false'}" aria-pressed="${showPromoInput ? 'true' : 'false'}">
+                <span class="cart-promo-toggle-text">${promoTitle}</span>
+                <span class="cart-promo-toggle-arrow" aria-hidden="true">&#9662;</span>
+            </button>
+            <div id="cartPromoField" class="cart-promo-field" style="display:${showPromoInput ? 'block' : 'none'};">
+                <input type="text" id="cartPromoInput" class="cart-promo-input${promoStateClass}" placeholder="${promoPlaceholder}" value="${escapeHtml(promoInputValue)}">
             </div>
         </div>
     `;
@@ -1179,12 +1224,9 @@ let cart = [];
         promoToggle.addEventListener('click', () => {
             promoInputExpanded = !promoInputExpanded;
             promoField.style.display = promoInputExpanded ? 'block' : 'none';
+            promoToggle.classList.toggle('is-open', promoInputExpanded);
             promoToggle.setAttribute('aria-expanded', promoInputExpanded ? 'true' : 'false');
             promoToggle.setAttribute('aria-pressed', promoInputExpanded ? 'true' : 'false');
-            promoToggle.style.color = promoInputExpanded ? '#f1f1f1' : '#ccc';
-            promoToggle.style.textShadow = promoInputExpanded
-                ? '0 0 2px rgba(255, 255, 255, 0.55), 0 0 4px rgba(255, 255, 255, 0.18)'
-                : 'none';
             if (promoInputExpanded) {
                 promoInput.focus();
             }
@@ -1195,8 +1237,7 @@ let cart = [];
         promoInput.addEventListener('focus', () => {
             if (!promoNotice.text) return;
             promoInput.value = promoDraftCode || getAppliedPromo().code || '';
-            promoInput.style.color = '#fff';
-            promoInput.style.borderColor = '#333';
+            promoInput.classList.remove('is-error', 'is-success');
         });
         promoInput.addEventListener('input', (event) => {
             promoDraftCode = String(event.target.value || '');
@@ -1350,7 +1391,11 @@ let cart = [];
     // Новая функция для toggle FAQ
     function toggleFAQ() {
         const faqSection = document.getElementById('faqSection');
-        faqSection.classList.toggle('faq-open');
+        const isOpen = faqSection.classList.toggle('faq-open');
+        const faqBtn = document.querySelector('#cartModal .faq-btn');
+        if (faqBtn) {
+            faqBtn.classList.toggle('is-open', isOpen);
+        }
     }
 
     function renderRegionSwitch(lang, mode = 'payment') {
@@ -1410,6 +1455,8 @@ let cart = [];
         const lang = localStorage.getItem('preferred_lang') || 'ua';
         const isWorldOrder = deliveryData?.region === 'world';
         const isWorldPayment = isWorldOrder && paymentRegion === 'world';
+        const shouldAnimateStep = lastAnimatedOrderStep !== 'payment';
+        lastAnimatedOrderStep = 'payment';
         orderStep = 'payment';
         if (!monoPaymentsEnabled && !isWorldOrder) {
             paymentRegion = 'ua';
@@ -1458,32 +1505,33 @@ let cart = [];
             const fopName = lang === 'ua' ? 'Максимова Анна Олегівна' : 'Maksimova Anna Olegivna';
 
             paymentBlock = `
-                <div style="background:#000; padding:15px; border:1px solid #222; font-size:0.85rem; color:#fff; line-height:1.6; text-align:left;">
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">${ibanText}</span><br>
+                <div class="order-payment-card">
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">${ibanText}</span>
                         <div class="copy-line"><b>UA623220010000026000380041193</b> <button class="mini-copy-btn" onclick="copyVal('UA623220010000026000380041193')">Copy</button></div>
                     </div>
 
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">${cardText}</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">${cardText}</span>
                         <div class="copy-line"><b>5408810042693969</b> <button class="mini-copy-btn" onclick="copyVal('5408810042693969')">Copy</button></div>
                     </div>
 
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">${edrpouText}</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">${edrpouText}</span>
                         <div class="copy-line"><b>3952509287</b> <button class="mini-copy-btn" onclick="copyVal('3952509287')">Copy</button></div>
                     </div>
 
-                    <div style="margin-top:10px;">
-                        <span style="color:#888;">${fopText}</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">${fopText}</span>
                         <div class="copy-line"><b>${fopName}</b> <button class="mini-copy-btn" onclick="copyVal('${fopName}')">Copy</button></div>
-                        <div style="margin-top:8px; color:#cfcfcf;">
+                        <div class="order-payment-note">
                             У описі платежу вкажіть: сплата за товар.
                         </div>
                     </div>
 
-                    <div style="margin-top:15px; padding-top:10px; border-top:1px dashed #444;">
-                        💰 ${t.sum}: <span style="color:var(--blood); font-weight:bold; font-size:1.1rem;">${total}${currency}</span>
+                    <div class="order-payment-total-row">
+                        <span class="order-payment-total-label">💰 ${t.sum}</span>
+                        <span class="order-payment-total-value">${total}${currency}</span>
                     </div>
                 </div>
             `;
@@ -1491,64 +1539,64 @@ let cart = [];
             if (isWorldPayment) {
                 const paymentMethodSwitch = renderWorldPaymentMethodSwitch();
                 const euroDetails = `
-                    <div style="margin-bottom:10px; color:#cfcfcf;">
+                    <div class="order-payment-subtitle">
                         ${lang === 'ua' ? 'Картка для оплати в євро' : 'Card for euro payments'}
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">🏦 IBAN:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">🏦 IBAN:</span>
                         <div class="copy-line"><b>GB91CLJU00997192141301</b> <button class="mini-copy-btn" onclick="copyVal('GB91CLJU00997192141301')">Copy</button></div>
-                        <button type="button" onclick="showWorldwideIbanHint()" style="margin-top:6px; padding:0; background:none; border:none; color:#4da3ff; font-size:0.78rem; cursor:pointer; text-decoration:underline;">${lang === 'ua' ? 'Замало цифр?' : 'Too few digits?'}</button>
+                        <button type="button" class="order-hint-link" onclick="showWorldwideIbanHint()">${lang === 'ua' ? 'Замало цифр?' : 'Too few digits?'}</button>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">🔐 BIC code:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">🔐 BIC code:</span>
                         <div class="copy-line"><b>CLJUGB21</b> <button class="mini-copy-btn" onclick="copyVal('CLJUGB21')">Copy</button></div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">👤 Receiver:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">👤 Receiver:</span>
                         <div class="copy-line"><b>MAKSYMOVA ANNA</b> <button class="mini-copy-btn" onclick="copyVal('MAKSYMOVA ANNA')">Copy</button></div>
-                        <div style="margin-top:6px; color:#9a9a9a; font-size:0.78rem;">${lang === 'ua' ? 'Країна отримувача: Великобританія' : 'Receiver country: United Kingdom'}</div>
+                        <div class="order-payment-subnote">${lang === 'ua' ? 'Країна отримувача: Великобританія' : 'Receiver country: United Kingdom'}</div>
                     </div>
                 `;
                 const swiftAddress = '61001, Ukraine, reg. Kharkivska, c. Kharkiv, st. Bohdana Khmelnytskoho, build 32, fl. 409';
                 const swiftDetails = `
-                    <div style="margin-bottom:10px; color:#cfcfcf;">
+                    <div class="order-payment-subtitle">
                         SWIFT
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">🏦 IBAN:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">🏦 IBAN:</span>
                         <div class="copy-line"><b>UA0432200100000026001380034831</b> <button class="mini-copy-btn" onclick="copyVal('UA0432200100000026001380034831')">Copy</button></div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">🔐 SWIFT / BIC Code:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">🔐 SWIFT / BIC Code:</span>
                         <div class="copy-line"><b>UNJSUAUKXXX</b> <button class="mini-copy-btn" onclick="copyVal('UNJSUAUKXXX')">Copy</button></div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">👤 Receiver:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">👤 Receiver:</span>
                         <div class="copy-line"><b>PE MAKSYMOVA ANNA</b> <button class="mini-copy-btn" onclick="copyVal('PE MAKSYMOVA ANNA')">Copy</button></div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">📍 Address:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">📍 Address:</span>
                         <div class="copy-line"><b>${swiftAddress}</b> <button class="mini-copy-btn" onclick="copyVal('${swiftAddress}')">Copy</button></div>
                     </div>
                 `;
                 const usdDetails = `
-                    <div style="margin-bottom:10px; color:#cfcfcf;">
+                    <div class="order-payment-subtitle">
                         USD
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">🏦 IBAN:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">🏦 IBAN:</span>
                         <div class="copy-line"><b>UA793220010000026000380051848</b> <button class="mini-copy-btn" onclick="copyVal('UA793220010000026000380051848')">Copy</button></div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">🔐 SWIFT / BIC Code:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">🔐 SWIFT / BIC Code:</span>
                         <div class="copy-line"><b>UNJSUAUKXXX</b> <button class="mini-copy-btn" onclick="copyVal('UNJSUAUKXXX')">Copy</button></div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">👤 Receiver:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">👤 Receiver:</span>
                         <div class="copy-line"><b>PE MAKSYMOVA ANNA</b> <button class="mini-copy-btn" onclick="copyVal('PE MAKSYMOVA ANNA')">Copy</button></div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <span style="color:#888;">📍 Address:</span><br>
+                    <div class="order-payment-field">
+                        <span class="order-payment-label">📍 Address:</span>
                         <div class="copy-line"><b>${swiftAddress}</b> <button class="mini-copy-btn" onclick="copyVal('${swiftAddress}')">Copy</button></div>
                     </div>
                 `;
@@ -1560,35 +1608,41 @@ let cart = [];
                 const activeWorldwideDetails = worldwideDetailsByMethod[worldPaymentMethod] || euroDetails;
 
                 paymentBlock = `
-                    <div style="background:#000; padding:15px; border:1px solid #222; font-size:0.9rem; color:#fff; line-height:1.6; text-align:left;">
+                    <div class="order-payment-card">
                         ${paymentMethodSwitch}
                         ${activeWorldwideDetails}
-                        <div style="margin-bottom:8px;">
-                            🛒 ${t.goodsPrice}: <span style="color:#fff; font-weight:bold;">${itemTotal}${currency}</span>
+                        <div class="order-payment-breakdown">
+                            <div class="order-payment-breakdown-row">
+                                <span>🛒 ${t.goodsPrice}</span>
+                                <b>${itemTotal}${currency}</b>
+                            </div>
+                            <div class="order-payment-breakdown-row">
+                                <span>🚚 ${t.shippingPrice}</span>
+                                <b>${shippingTotal}${currency}</b>
+                            </div>
                         </div>
-                        <div style="margin-bottom:8px;">
-                            🚚 ${t.shippingPrice}: <span style="color:#fff; font-weight:bold;">${shippingTotal}${currency}</span>
-                        </div>
-                        <div style="margin:6px 0 0; color:var(--blood); font-size:0.78rem; line-height:1.4;">
+                        <div class="order-payment-note">
                             ${lang === 'ua' ? 'У описі платежу вкажіть: платіж за товар.' : 'In the payment description, specify: payment for the product.'}
                         </div>
-                        <div style="margin-top:6px; padding-top:10px; border-top:1px dashed #444;">
-                            💰 ${t.sum}: <span style="color:var(--blood); font-weight:bold; font-size:1.1rem;">${total}${currency}</span>
+                        <div class="order-payment-total-row">
+                            <span class="order-payment-total-label">💰 ${t.sum}</span>
+                            <span class="order-payment-total-value">${total}${currency}</span>
                         </div>
-                        <p style="margin:8px 0 0; color:#9a9a9a; font-size:0.78rem; line-height:1.4;">
+                        <p class="order-payment-support-note">
                             ${lang === 'ua'
-                                ? 'Якщо хочете уточнити або не згодні з вартістю доставки, напишіть у <a href="https://t.me/Hardcore_Division_bot" target="_blank" style="color:#4da3ff; text-decoration:none;">підтримку</a>.'
-                                : 'If you want to clarify the shipping cost or disagree with it, contact <a href="https://t.me/Hardcore_Division_bot" target="_blank" style="color:#4da3ff; text-decoration:none;">support</a>.'}
+                                ? 'Якщо хочете уточнити або не згодні з вартістю доставки, напишіть у <a href="https://t.me/Hardcore_Division_bot" target="_blank">підтримку</a>.'
+                                : 'If you want to clarify the shipping cost or disagree with it, contact <a href="https://t.me/Hardcore_Division_bot" target="_blank">support</a>.'}
                         </p>
                     </div>
                 `;
             } else {
             paymentBlock = `
-                <div style="background:#000; padding:15px; border:1px solid #222; font-size:0.9rem; color:#fff; line-height:1.6; text-align:left;">
-                    <p style="margin:0 0 12px; color:#c9c9c9;">${t.monoHint}</p>
-                    <button class="buy-btn" id="monoCheckoutBtn" style="margin:0 0 12px;" onclick="startMonoCheckout()">${t.monoBtn}</button>
-                    <div style="margin-top:6px; padding-top:10px; border-top:1px dashed #444;">
-                        💰 ${t.sum}: <span style="color:var(--blood); font-weight:bold; font-size:1.1rem;">${total}${currency}</span>
+                <div class="order-payment-card">
+                    <p class="order-mono-hint">${t.monoHint}</p>
+                    <button class="buy-btn order-primary-btn" id="monoCheckoutBtn" onclick="startMonoCheckout()">${t.monoBtn}</button>
+                    <div class="order-payment-total-row">
+                        <span class="order-payment-total-label">💰 ${t.sum}</span>
+                        <span class="order-payment-total-value">${total}${currency}</span>
                     </div>
                 </div>
             `;
@@ -1596,17 +1650,28 @@ let cart = [];
         }
 
         document.getElementById('orderModalContent').innerHTML = `
-            <div class="close-btn" onclick="closeOrderForm()">&#10005;</div>
-            <h2 style="color: var(--blood); margin-bottom: 15px;">${t.title}</h2>
+            <div class="close-btn order-close-btn" onclick="closeOrderForm()" aria-label="Close">&#10005;</div>
+            <div class="order-modal-header order-step-3${shouldAnimateStep ? ' is-entering' : ''}">
+                <div class="order-modal-title-group">
+                    <span class="order-modal-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="5" width="20" height="14" rx="1"></rect>
+                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                        </svg>
+                    </span>
+                    <h2 class="order-modal-title">${t.title}</h2>
+                    <span class="order-step-badge">3</span>
+                </div>
+            </div>
             ${regionSwitch}
             ${paymentBlock}
 
             ${(paymentRegion === 'ua' || isWorldPayment) ? `
-                <div style="margin-top:15px;">
-                     <label style="display:block; color:var(--blood); font-size:0.75rem; margin-bottom:5px; text-transform:uppercase; letter-spacing:1px;">${t.screenshot}</label>
-                     <input type="file" id="orderScreenshot" accept="image/*" style="width:100%; font-size:0.8rem; color:#ccc;" onchange="handleFileSelect(event)">
+                <div class="order-screenshot-box">
+                     <label class="order-screenshot-label" for="orderScreenshot">${t.screenshot}</label>
+                     <input type="file" id="orderScreenshot" class="order-screenshot-input" accept="image/*" onchange="handleFileSelect(event)">
                 </div>
-                <button class="buy-btn" id="payBtn" style="margin-top:20px; opacity: 0.5;" onclick="finalizeOrder()" disabled>${t.btn}</button>
+                <button class="buy-btn order-primary-btn" id="payBtn" style="margin-top:16px; opacity: 0.5;" onclick="finalizeOrder()" disabled>${t.btn}</button>
             ` : ''}
         `;
         if (paymentRegion === 'ua') {
@@ -1635,6 +1700,7 @@ let cart = [];
         clearPaymentScreenshot();
         document.getElementById('cartModal').style.display = 'none';
 
+        lastAnimatedOrderStep = null;
         orderStep = 'delivery';
         const draft = restoreOrderDraft();
         deliveryRegion = draft ? draft.region : readOrderRegionPreference();
@@ -1698,6 +1764,8 @@ let cart = [];
 
     function renderDeliveryForm() {
         const lang = localStorage.getItem('preferred_lang') || 'ua';
+        const shouldAnimateStep = lastAnimatedOrderStep !== 'delivery';
+        lastAnimatedOrderStep = 'delivery';
         orderStep = 'delivery';
 
         const t = {
@@ -1773,16 +1841,29 @@ let cart = [];
             <input type="text" id="orderWorldTelegram" placeholder="${lang === 'ua' ? 'Ваш @Telegram юзер' : 'Your @Telegram username'}" maxlength="100">
             <input type="text" id="orderWorldPostOffice" placeholder="${lang === 'ua' ? 'Адреса і номер відділення пошти' : 'Post Office Address and Branch Number'}">
             <input type="text" id="orderWorldResidence" placeholder="${lang === 'ua' ? 'Адреса фактичного проживання' : 'Residential Address'}">
-            <button class="buy-btn" id="confirmWorldBtn" onclick="proceedToPayment()">${lang === 'ua' ? 'ДАЛІ ДО ОПЛАТИ' : 'NEXT: PAYMENT'}</button>
+            <button class="buy-btn order-primary-btn" id="confirmWorldBtn" onclick="proceedToPayment()">${lang === 'ua' ? 'ДАЛІ ДО ОПЛАТИ' : 'NEXT: PAYMENT'}</button>
         `;
 
         document.getElementById('orderModalContent').innerHTML = `
-            <div class="close-btn" onclick="closeOrderForm()">&#10005;</div>
-            <h2 style="color: var(--blood); margin-bottom: 15px;">${t.title}</h2>
+            <div class="close-btn order-close-btn" onclick="closeOrderForm()" aria-label="Close">&#10005;</div>
+            <div class="order-modal-header order-step-2${shouldAnimateStep ? ' is-entering' : ''}">
+                <div class="order-modal-title-group">
+                    <span class="order-modal-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                    </span>
+                    <h2 class="order-modal-title">${t.title}</h2>
+                    <span class="order-step-badge">2</span>
+                </div>
+            </div>
             ${regionSwitch}
             <div class="order-form">
                 ${deliveryRegion === 'ua' ? uaFields : worldFields}
-                ${deliveryRegion === 'ua' ? `<button class="buy-btn" id="confirmBtn" onclick="proceedToPayment()">${t.btn}</button>` : ''}
+                ${deliveryRegion === 'ua' ? `<button class="buy-btn order-primary-btn" id="confirmBtn" onclick="proceedToPayment()">${t.btn}</button>` : ''}
             </div>
         `;
         document.getElementById('orderModal').style.display = 'flex';
@@ -2040,6 +2121,7 @@ let cart = [];
     function closeOrderForm() { 
         clearPaymentScreenshot();
         clearAppliedPromo();
+        lastAnimatedOrderStep = null;
         document.getElementById('orderModal').style.display = 'none'; 
         persistOrderDraft();
         renderCart();
@@ -2063,13 +2145,22 @@ let cart = [];
         };
 
         document.getElementById('orderModalContent').innerHTML = `
-            <div class="close-btn" onclick="closeOrderForm()">&#10005;</div>
-            <h2 style="color: var(--blood); margin-bottom: 15px;">${t.title}</h2>
-            <div style="background:#000; padding:15px; border:1px solid #222; font-size:0.9rem; color:#ddd; line-height:1.6; text-align:left;">
-                <p style="margin-bottom:10px;">${t.text}</p>
-                <p>${t.questions} <a href="https://t.me/Hardcore_Division_bot" target="_blank" style="color: var(--blood); text-decoration: none;">@Hardcore_Division_bot</a></p>
+            <div class="close-btn order-close-btn" onclick="closeOrderForm()" aria-label="Close">&#10005;</div>
+            <div class="order-modal-header order-step-done">
+                <div class="order-modal-title-group">
+                    <span class="order-modal-icon order-modal-icon-success" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <h2 class="order-modal-title">${t.title}</h2>
+                </div>
             </div>
-            <button class="buy-btn" style="margin-top:20px;" onclick="closeOrderForm()">${t.btn}</button>
+            <div class="order-success-card">
+                <p class="order-success-text">${t.text}</p>
+                <p class="order-success-support">${t.questions} <a href="https://t.me/Hardcore_Division_bot" target="_blank">@Hardcore_Division_bot</a></p>
+            </div>
+            <button class="buy-btn order-primary-btn" style="margin-top:16px;" onclick="closeOrderForm()">${t.btn}</button>
         `;
         document.getElementById('orderModal').style.display = 'flex';
         persistOrderDraft('payment');
