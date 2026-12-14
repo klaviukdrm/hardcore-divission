@@ -49,11 +49,23 @@
 </div>
 
 <div class="modal-overlay" id="cartModal">
-    <div class="modal-content">
-        <div class="close-btn" onclick="toggleCart()">&#10005;</div>
-        <h2 data-ua="ВАШ КОШИК" data-eng="YOUR CART" style="color: var(--blood); border-bottom: 1px solid var(--blood); padding-bottom: 10px; margin-bottom: 15px;">ВАШ КОШИК</h2>
-        <div id="cartItemsList"></div>
-        <div id="cartTotal" style="font-weight: bold; font-size: 1.1rem; margin: 20px 0;">Всього: 0₴</div>
+    <div class="modal-content cart-modal-content">
+        <div class="close-btn cart-close-btn" onclick="toggleCart()" aria-label="Close">&#10005;</div>
+        <div class="cart-modal-header">
+            <div class="cart-modal-title-group">
+                <span class="cart-modal-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="21" r="1" fill="currentColor"></circle>
+                        <circle cx="19" cy="21" r="1" fill="currentColor"></circle>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                    </svg>
+                </span>
+                <h2 class="cart-modal-title" data-ua="ВАШ КОШИК" data-eng="YOUR CART">ВАШ КОШИК</h2>
+                <span class="cart-modal-count">1</span>
+            </div>
+        </div>
+        <div id="cartItemsList" class="cart-items-list"></div>
+        <div id="cartTotal" class="cart-total-box">Всього: 0₴</div>
         <div id="cartSuggestion"></div>
 
         <button class="faq-btn" data-ua="ЧАСТІ ЗАПИТАННЯ" data-eng="FAQ" onclick="toggleFAQ()">ЧАСТІ ЗАПИТАННЯ</button>
@@ -78,7 +90,7 @@
             </ul>
         </div>
 
-        <button class="buy-btn" data-ua="ОФОРМИТИ ЗАМОВЛЕННЯ" data-eng="CHECKOUT" onclick="openOrderForm()">ОФОРМИТИ ЗАМОВЛЕННЯ</button>
+        <button class="buy-btn cart-checkout-btn" data-ua="ОФОРМИТИ ЗАМОВЛЕННЯ" data-eng="CHECKOUT" onclick="openOrderForm()">ОФОРМИТИ ЗАМОВЛЕННЯ</button>
     </div>
 </div>
 
