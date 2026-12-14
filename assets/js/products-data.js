@@ -10,21 +10,31 @@ window.PRODUCTS_DATA = [
     "descEng": "Limited edition of 10 pieces. Material: 100% acrylic. Color: black-burgundy. Size: universal.",
     "pageNoteUa": "Наявність: 7 штук чорних шапок та 3 бордові.",
     "pageNoteEng": "Availability: 7 black hats and 3 burgundy hats.",
-    "image": "images/photo_1_2026-12-13_20-43-40.jpg",
-    "imageAlt": "images/photo_2_2026-12-13_20-43-40.jpg",
+    "image": "images/photo_3_2026-12-13_20-43-40.jpg",
+    "imageAlt": "images/photo_4_2026-12-13_20-43-40.jpg",
     "gallery": [
+      "images/photo_3_2026-12-13_20-43-40.jpg",
+      "images/photo_4_2026-12-13_20-43-40.jpg",
       "images/photo_1_2026-12-13_20-43-40.jpg",
       "images/photo_2_2026-12-13_20-43-40.jpg",
       "images/photo_5_2026-12-13_20-43-40.jpg",
-      "images/photo_6_2026-12-13_20-43-40.jpg",
-      "images/photo_3_2026-12-13_20-43-40.jpg",
-      "images/photo_4_2026-12-13_20-43-40.jpg"
+      "images/photo_6_2026-12-13_20-43-40.jpg"
     ],
     "colorVariants": [
+      {
+        "value": "burgundy",
+        "labelUa": "БУРГУНДІ",
+        "labelEng": "BURGUNDY",
+        "gallery": [
+          "images/photo_3_2026-12-13_20-43-40.jpg",
+          "images/photo_4_2026-12-13_20-43-40.jpg"
+        ]
+      },
       {
         "value": "black-1",
         "labelUa": "ЧОРНИЙ (1)",
         "labelEng": "BLACK (1)",
+        "soldOut": true,
         "gallery": [
           "images/photo_1_2026-12-13_20-43-40.jpg",
           "images/photo_2_2026-12-13_20-43-40.jpg"
@@ -34,18 +44,10 @@ window.PRODUCTS_DATA = [
         "value": "black-2",
         "labelUa": "ЧОРНИЙ (2)",
         "labelEng": "BLACK (2)",
+        "soldOut": true,
         "gallery": [
           "images/photo_5_2026-12-13_20-43-40.jpg",
           "images/photo_6_2026-12-13_20-43-40.jpg"
-        ]
-      },
-      {
-        "value": "burgundy",
-        "labelUa": "БУРГУНДІ",
-        "labelEng": "BURGUNDY",
-        "gallery": [
-          "images/photo_3_2026-12-13_20-43-40.jpg",
-          "images/photo_4_2026-12-13_20-43-40.jpg"
         ]
       }
     ],
