@@ -29,6 +29,7 @@ let cart = [];
     const orderDraftStorageKey = 'hd_order_draft_v1';
     const orderRegionPreferenceStorageKey = 'hd_order_region_pref_v1';
     const promoStorageKey = 'hd_promo_v1';
+    let holidayNoticeShown = false;
     let activeCatalogCategory = 'all';
     let catalogSearchQuery = '';
     const CATALOG_ITEMS_PER_PAGE = 15;
@@ -746,11 +747,44 @@ let cart = [];
 
     function showToast(text, duration = 3000) {
         const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const durationMs = Math.max(1200, Number(duration) || 3000);
+        const toastIconHtml = `<img class="toast-icon-img" src="images/necherep.webp" alt="" aria-hidden="true">`;
+        const formattedText = escapeHtml(text).replace(/💀/g, toastIconHtml);
         const toast = document.createElement('div');
         toast.className = 'toast';
-        toast.innerText = text;
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.innerHTML = `
+            <div class="toast-body">
+                <span class="toast-text">${formattedText}</span>
+                <button type="button" class="toast-close" aria-label="Close">&#10005;</button>
+            </div>
+            <div class="toast-progress"><span style="animation-duration:${durationMs}ms;"></span></div>
+        `;
+
         container.appendChild(toast);
-        setTimeout(() => { toast.remove(); }, Number(duration) || 3000);
+        requestAnimationFrame(() => {
+            toast.classList.add('is-visible');
+        });
+
+        let removed = false;
+        const dismiss = () => {
+            if (removed) return;
+            removed = true;
+            toast.classList.remove('is-visible');
+            setTimeout(() => {
+                toast.remove();
+            }, 240);
+        };
+
+        const closeBtn = toast.querySelector('.toast-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', dismiss);
+        }
+
+        setTimeout(dismiss, durationMs);
     }
 
     function showWorldwideIbanHint() {
@@ -1073,6 +1107,60 @@ let cart = [];
         renderCart();
     }
 
+    function showCartHolidayNotice() {
+        if (!Array.isArray(cart) || cart.length === 0) return;
+        if (holidayNoticeShown) return;
+        holidayNoticeShown = true;
+
+        const existing = document.getElementById('cartHolidayPush');
+        if (existing) existing.remove();
+
+        const lang = localStorage.getItem('preferred_lang') || 'ua';
+        const title = lang === 'ua'
+            ? 'ВАЖЛИВО ЩОДО ВІДПРАВОК'
+            : 'SHIPPING NOTICE';
+        const text = lang === 'ua'
+            ? 'З 30 грудня по 3 січня виробництво у відпустці. Замовлення до 23 грудня включно відправимо до Нового року, після 23 грудня — вже після 3 січня.'
+            : 'Production is on holiday from Dec 30 to Jan 3. Orders placed by Dec 23 ship before New Year; orders after Dec 23 will ship after Jan 3.';
+
+        const durationMs = 12000;
+        const notice = document.createElement('div');
+        notice.id = 'cartHolidayPush';
+        notice.className = 'cart-holiday-push';
+        notice.setAttribute('role', 'status');
+        notice.setAttribute('aria-live', 'polite');
+        notice.innerHTML = `
+            <div class="cart-holiday-push-head">
+                <span class="cart-holiday-push-title">${title}</span>
+                <button type="button" class="cart-holiday-push-close" aria-label="Close">&#10005;</button>
+            </div>
+            <p class="cart-holiday-push-text">${text}</p>
+            <div class="cart-holiday-push-progress"><span style="animation-duration:${durationMs}ms;"></span></div>
+        `;
+
+        document.body.appendChild(notice);
+        requestAnimationFrame(() => {
+            notice.classList.add('is-visible');
+        });
+
+        let removed = false;
+        const dismiss = () => {
+            if (removed) return;
+            removed = true;
+            notice.classList.remove('is-visible');
+            setTimeout(() => {
+                notice.remove();
+            }, 260);
+        };
+
+        const closeBtn = notice.querySelector('.cart-holiday-push-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', dismiss);
+        }
+
+        setTimeout(dismiss, durationMs);
+    }
+
     function toggleCart() {
         const modal = document.getElementById('cartModal');
         if (!modal) return;
@@ -1084,6 +1172,7 @@ let cart = [];
 
         modal.style.display = 'flex';
         renderCart();
+        showCartHolidayNotice();
     }
     function addToCart(name, uah, usd, sizeId, meta) {
     const size = document.getElementById(sizeId).value;
