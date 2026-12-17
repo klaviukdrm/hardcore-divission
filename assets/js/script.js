@@ -3369,11 +3369,163 @@ document.addEventListener('languageChanged', () => {
     }
 });
 
+function initWinterTheme() {
+    if (!document.body || document.body.classList.contains('admin-page-body')) return;
+    document.body.classList.add('winter-theme');
+
+    const header = document.getElementById('mainHeader');
+    const renderGarland = () => {
+        if (!header) return;
+        let garland = header.querySelector('.winter-garland');
+        if (!garland) {
+            garland = document.createElement('div');
+            garland.className = 'winter-garland';
+            garland.setAttribute('aria-hidden', 'true');
+            header.appendChild(garland);
+        }
+
+        const headerWidth = Math.max(320, header.clientWidth || window.innerWidth);
+        const isMobile = window.innerWidth <= 768;
+        const spanTarget = isMobile ? 165 : 240;
+        const spanCount = Math.max(2, Math.round(headerWidth / spanTarget));
+        const spanWidth = headerWidth / spanCount;
+        const sagY = isMobile ? 22 : 28;
+        const startY = 2;
+
+        const bulbColors = ['is-crimson', 'is-gold', 'is-blue', 'is-green'];
+        const tPositions = isMobile ? [0.24, 0.5, 0.76] : [0.2, 0.4, 0.6, 0.8];
+
+        let wirePath = `M 0 ${startY}`;
+        let bulbsHtml = '';
+        let bulbIndex = 0;
+
+        for (let s = 0; s < spanCount; s += 1) {
+            const x0 = s * spanWidth;
+            const x2 = (s + 1) * spanWidth;
+            const x1 = x0 + spanWidth / 2;
+            wirePath += ` Q ${x1.toFixed(1)} ${sagY} ${x2.toFixed(1)} ${startY}`;
+
+            for (let j = 0; j < tPositions.length; j += 1) {
+                const t = tPositions[j];
+                const omt = 1 - t;
+                const bx = omt * omt * x0 + 2 * omt * t * x1 + t * t * x2;
+                const by = omt * omt * startY + 2 * omt * t * sagY + t * t * startY;
+                const tilt = ((t - 0.5) * -10).toFixed(1);
+
+                const colorClass = bulbColors[bulbIndex % bulbColors.length];
+                const glowDelay = ((bulbIndex * 0.42) % 3.8).toFixed(2);
+                const swayDelay = ((bulbIndex * 0.65) % 4.5).toFixed(2);
+                const leftPct = ((bx / headerWidth) * 100).toFixed(2);
+
+                bulbsHtml += `
+                    <span class="winter-lamp ${colorClass}" style="left:${leftPct}%; top:${(by - 1).toFixed(1)}px; --lamp-tilt:${tilt}deg; --glow-delay:${glowDelay}s; --sway-delay:${swayDelay}s;">
+                        <span class="winter-lamp-socket"></span>
+                        <span class="winter-lamp-bulb"></span>
+                    </span>
+                `;
+                bulbIndex += 1;
+            }
+        }
+
+        const svgHeight = sagY + 8;
+        garland.innerHTML = `
+            <svg class="winter-garland-wire" viewBox="0 0 ${headerWidth} ${svgHeight}" preserveAspectRatio="none" aria-hidden="true">
+                <path d="${wirePath}" fill="none" stroke="rgba(0, 0, 0, 0.85)" stroke-width="2.6" />
+                <path d="${wirePath}" fill="none" stroke="rgba(96, 100, 112, 0.68)" stroke-width="1.25" />
+            </svg>
+            ${bulbsHtml}
+        `;
+    };
+
+    renderGarland();
+    window.addEventListener('resize', renderGarland);
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+    }
+
+    if (document.getElementById('winterSnowCanvas')) return;
+    const canvas = document.createElement('canvas');
+    canvas.id = 'winterSnowCanvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let flakes = [];
+
+    const createFlake = (randomY = false) => {
+        const depth = Math.random();
+        return {
+            x: Math.random() * width,
+            y: randomY ? Math.random() * height : -10,
+            r: 0.9 + depth * 1.9,
+            speedY: 0.35 + depth * 0.85,
+            drift: (Math.random() - 0.5) * 0.35,
+            phase: Math.random() * Math.PI * 2,
+            phaseSpeed: 0.008 + Math.random() * 0.012,
+            alpha: 0.18 + depth * 0.45
+        };
+    };
+
+    const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = width <= 768 ? 28 : 48;
+        if (flakes.length === 0) {
+            flakes = Array.from({ length: targetCount }, () => createFlake(true));
+        } else if (flakes.length < targetCount) {
+            while (flakes.length < targetCount) flakes.push(createFlake(true));
+        } else if (flakes.length > targetCount) {
+            flakes.length = targetCount;
+        }
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const tick = () => {
+        if (!document.hidden) {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < flakes.length; i += 1) {
+                const f = flakes[i];
+                f.phase += f.phaseSpeed;
+                f.y += f.speedY;
+                f.x += f.drift + Math.sin(f.phase) * 0.28;
+
+                if (f.y > height + 8) {
+                    flakes[i] = createFlake(false);
+                    continue;
+                }
+                if (f.x < -8) f.x = width + 8;
+                if (f.x > width + 8) f.x = -8;
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(224, 238, 255, ${f.alpha.toFixed(2)})`;
+                ctx.fill();
+            }
+        }
+        window.requestAnimationFrame(tick);
+    };
+
+    window.requestAnimationFrame(tick);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     updateContact();
     syncAccountButtonState();
     initGalleryBackdropClose();
     handleMonoReturnFromUrl();
+    initWinterTheme();
 });
 
 window.addEventListener('pageshow', () => {
