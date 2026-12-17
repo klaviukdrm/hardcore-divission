@@ -4797,6 +4797,201 @@ footer {
     }
 }
 
+/* ==========================================================================
+   MINIMALIST NEW YEAR / WINTER EDITION
+   ========================================================================== */
+#winterSnowCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 900;
+    opacity: 0.72;
+}
+
+body.winter-theme {
+    background-image:
+        radial-gradient(ellipse 70% 38% at 50% 0%, rgba(168, 206, 255, 0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(136, 8, 8, 0.13) 0%, transparent 72%),
+        linear-gradient(180deg, #07080a 0%, #040405 100%);
+}
+
+body.winter-theme header {
+    border-bottom-color: rgba(160, 20, 20, 0.55);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(210, 232, 255, 0.08);
+}
+
+.winter-garland {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 44px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 5;
+}
+
+.winter-garland-wire {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 36px;
+    display: block;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+}
+
+@keyframes winterBulbGlow {
+    0%, 100% {
+        opacity: 0.58;
+        filter: brightness(0.85);
+    }
+    50% {
+        opacity: 1;
+        filter: brightness(1.22);
+    }
+}
+
+@keyframes winterLampSway {
+    0%, 100% {
+        transform: translateX(-50%) rotate(calc(var(--lamp-tilt, 0deg) - 1.6deg));
+    }
+    50% {
+        transform: translateX(-50%) rotate(calc(var(--lamp-tilt, 0deg) + 1.6deg));
+    }
+}
+
+.winter-lamp {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    transform: translateX(-50%) rotate(var(--lamp-tilt, 0deg));
+    animation: winterLampSway 4.8s ease-in-out infinite;
+    animation-delay: var(--sway-delay, 0s);
+}
+
+.winter-lamp-socket {
+    width: 6px;
+    height: 5px;
+    background: linear-gradient(180deg, #3c3e44 0%, #1b1c1f 70%, #2d2f35 100%);
+    border: 1px solid #0e0e10;
+    border-radius: 1px 1px 0 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: block;
+    position: relative;
+    z-index: 2;
+}
+
+.winter-lamp-bulb {
+    position: relative;
+    width: 8px;
+    height: 14px;
+    margin-top: -1px;
+    border-radius: 45% 45% 50% 50% / 34% 34% 66% 66%;
+    display: block;
+    animation: winterBulbGlow 3.6s ease-in-out infinite;
+    animation-delay: var(--glow-delay, 0s);
+}
+
+.winter-lamp-bulb::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 2px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    filter: blur(0.3px);
+}
+
+.winter-lamp-bulb::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -45%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.winter-lamp.is-crimson .winter-lamp-bulb {
+    background: radial-gradient(circle at 38% 32%, #ffb0b0 0%, #e02020 48%, #7d0606 100%);
+    box-shadow: 0 0 8px rgba(230, 30, 30, 0.9), 0 0 18px rgba(155, 10, 10, 0.55);
+}
+
+.winter-lamp.is-crimson .winter-lamp-bulb::after {
+    background: radial-gradient(circle, rgba(225, 28, 28, 0.34) 0%, transparent 70%);
+}
+
+.winter-lamp.is-gold .winter-lamp-bulb {
+    background: radial-gradient(circle at 38% 32%, #fff8d4 0%, #f5be32 48%, #9a6406 100%);
+    box-shadow: 0 0 8px rgba(255, 205, 65, 0.88), 0 0 18px rgba(215, 148, 18, 0.5);
+}
+
+.winter-lamp.is-gold .winter-lamp-bulb::after {
+    background: radial-gradient(circle, rgba(255, 200, 60, 0.32) 0%, transparent 70%);
+}
+
+.winter-lamp.is-blue .winter-lamp-bulb {
+    background: radial-gradient(circle at 38% 32%, #d4eeff 0%, #3498ff 48%, #0d4596 100%);
+    box-shadow: 0 0 8px rgba(65, 162, 255, 0.88), 0 0 18px rgba(28, 108, 220, 0.52);
+}
+
+.winter-lamp.is-blue .winter-lamp-bulb::after {
+    background: radial-gradient(circle, rgba(60, 160, 255, 0.32) 0%, transparent 70%);
+}
+
+.winter-lamp.is-green .winter-lamp-bulb {
+    background: radial-gradient(circle at 38% 32%, #ccffe0 0%, #24c95e 48%, #0a682c 100%);
+    box-shadow: 0 0 8px rgba(40, 210, 102, 0.86), 0 0 18px rgba(18, 145, 62, 0.5);
+}
+
+.winter-lamp.is-green .winter-lamp-bulb::after {
+    background: radial-gradient(circle, rgba(40, 205, 100, 0.3) 0%, transparent 70%);
+}
+
+body.winter-theme .product-card {
+    border-color: #212429;
+}
+
+body.winter-theme .product-card:hover {
+    border-color: rgba(155, 16, 16, 0.7);
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.8),
+        0 0 24px rgba(136, 8, 8, 0.18),
+        inset 0 1px 0 rgba(210, 234, 255, 0.14);
+}
+
+@media (max-width: 768px) {
+    body.winter-theme header {
+        position: relative;
+    }
+
+    .winter-garland-wire {
+        height: 30px;
+    }
+
+    .winter-lamp-socket {
+        width: 5px;
+        height: 4px;
+    }
+
+    .winter-lamp-bulb {
+        width: 7px;
+        height: 12px;
+    }
+}
+
+
 
 
 
