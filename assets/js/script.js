@@ -2866,8 +2866,6 @@ function updateContact() {
    ========================================================================== */
 const ACCOUNT_I18N = {
     ua: {
-        migrationBanner: '🔒 <b>Оновлення системи:</b> Задля безпеки даних користувачів відбулася міграція бази. Якщо ви мали акаунт раніше — будь ласка, пройдіть повторну реєстрацію за електронною поштою.',
-        migrationModalNote: '🔒 <b>Оновлення безпеки:</b> Задля безпеки даних користувачів відбулася міграція бази. Якщо ви мали акаунт раніше — будь ласка, пройдіть швидку повторну реєстрацію за Email.',
         tabLogin: 'ВХІД',
         tabRegister: 'РЕЄСТРАЦІЯ',
         emailPlaceholder: 'Електронна пошта (Email)',
@@ -2899,8 +2897,6 @@ const ACCOUNT_I18N = {
         errRegFailed: 'Помилка реєстрації'
     },
     eng: {
-        migrationBanner: '🔒 <b>Security Update:</b> For user data security, a database migration has occurred. If you had an account previously, please re-register using your email.',
-        migrationModalNote: '🔒 <b>Security Update:</b> For user data security, a database migration has occurred. If you had an account previously, please complete a quick re-registration with your email.',
         tabLogin: 'LOG IN',
         tabRegister: 'REGISTER',
         emailPlaceholder: 'Email address',
@@ -3068,10 +3064,6 @@ function renderAccountAuthView(tab = 'login') {
         <div class="account-tabs">
             <button class="account-tab-btn ${isLogin ? 'active' : ''}" onclick="switchAccountTab('login')">${getAccountI18n('tabLogin')}</button>
             <button class="account-tab-btn ${!isLogin ? 'active' : ''}" onclick="switchAccountTab('register')">${getAccountI18n('tabRegister')}</button>
-        </div>
-
-        <div style="font-size: 0.8rem; color: #ccc; background: rgba(136, 8, 8, 0.18); border: 1px solid rgba(136, 8, 8, 0.4); padding: 9px 12px; border-radius: 4px; line-height: 1.4; margin-bottom: 16px;">
-            ${getAccountI18n('migrationModalNote')}
         </div>
 
         ${isLogin ? `
